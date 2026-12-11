@@ -256,8 +256,7 @@ def main() -> None:
 
     inference = make_features(raw)
     latest_month = raw["month"].max()
-    current_month = pd.Timestamp.now().to_period("M").to_timestamp()
-    next_month = current_month + pd.offsets.MonthBegin(1)
+    forecast_month = latest_month + pd.offsets.MonthBegin(1)
     latest = inference[inference["month"] == latest_month].copy()
     production_model = build_model()
     production_model.fit(training[FEATURE_COLUMNS], training["targetIncrease"])
@@ -271,7 +270,7 @@ def main() -> None:
     predictions = latest[
         ["stationID", "stationName", "complaintCategory", "probabilityOfIncrease", "predictedIncrease", "riskLevel"]
     ].copy()
-    predictions.insert(2, "forecastMonth", next_month.strftime("%Y-%m"))
+    predictions.insert(2, "forecastMonth", forecast_month.strftime("%Y-%m"))
     predictions["probabilityOfIncrease"] = predictions["probabilityOfIncrease"].round(6)
     predictions.to_csv(PREDICTIONS_FILE, index=False)
 
